@@ -1,4 +1,4 @@
-# Base-heater-Control-System(ESP32 + DHT22)
+# Smart-heater-Control-System(ESP32 + DHT22)
 
 ##  Overview
 This project simulates an automatic heater control system using an ESP32 and DHT22 sensor. It controls a relay, LEDs, buzzer, and LCD to manage heating states based on real-time temperature.
