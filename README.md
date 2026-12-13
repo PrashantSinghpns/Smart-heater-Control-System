@@ -1,5 +1,11 @@
 # ESP32 thermostat simulation
 
+[![Firmware checks](https://github.com/PrashantSinghpns/Smart-heater-Control-System/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PrashantSinghpns/Smart-heater-Control-System/actions/workflows/ci.yml)
+
+![DHT22 temperature input, ESP32 controller and simulated relay with demand bar](docs/system.png)
+
+*AI-generated concept illustration. Use the project pin map for connections.*
+
 A DHT22 feeds a FreeRTOS queue. The ESP32 switches a simulated relay, displays the temperature on a 16×2 LCD and signals sensor faults or overheating with a red LED and buzzer. A ten-segment bar represents heat demand.
 
 **Simulation only.** The relay switches the bar graph. This project has no independent thermal protection and is unsuitable for controlling a real heater.
