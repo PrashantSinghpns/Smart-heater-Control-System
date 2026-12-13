@@ -1,42 +1,46 @@
-# Smart-heater-Control-System(ESP32 + DHT22)
+# ESP32 thermostat simulation
 
-##  Overview
-This project simulates an automatic heater control system using an ESP32 and DHT22 sensor. It controls a relay, LEDs, buzzer, and LCD to manage heating states based on real-time temperature.
+A DHT22 feeds a FreeRTOS queue. The ESP32 switches a simulated relay, displays the temperature on a 16×2 LCD and signals sensor faults or overheating with a red LED and buzzer. A ten-segment bar represents heat demand.
 
-##  Features
-- Temperature sensing (DHT22)
-- Heater control using relay
-- Visual indicators via LEDs and LCD
-- Buzzer alert on overheat
-- BLE status logging (mock in Wokwi)
-- FreeRTOS-based multitasking
-- Heater intensity via bar graph LEDs
+**Simulation only.** The relay switches the bar graph. This project has no independent thermal protection and is unsuitable for controlling a real heater.
 
-##  Components
-- ESP32
-- DHT22 Sensor
-- Relay Module
-- 16x2 LCD (I2C)
-- Buzzer
-- LEDs (Heat, Idle, Overheat)
-- 10-Segment LED Bar Graph
+## Try it
 
-##  Logic Flow
-1. Monitor temperature
-2. Control heater via relay
-3. Show state on LCD
-4. Use bar graph to show heat levels
-5. Alert with buzzer if temperature crosses safe limit
+1. Create an ESP32 project in Wokwi. Copy [sketch.ino](sketch.ino), [thermostat.h](thermostat.h), [diagram.json](diagram.json) and [libraries.txt](libraries.txt) into it. The [original simulation](https://wokwi.com/projects/437554051715852289) may use older firmware.
+2. Start the simulation and click the DHT22. Hold each reading for at least three seconds.
+3. Follow this sequence and compare the LCD with the 115200 baud serial log.
 
-##  Wokwi Simulation
-[ Click here to open project in Wokwi](https://wokwi.com/projects/437554051715852289)
+| Reading | Expected state | Relay |
+|---|---|---|
+| 35.8 °C at startup | IDLE | Off |
+| 22 °C | HEATING, six bars | On |
+| 27.5 °C while warming | HEATING | On |
+| 28 °C | IDLE | Off |
+| 27.5 °C while cooling | IDLE | Off |
+| 27 °C | HEATING | On |
+| 45 °C, then 22 °C | OVERHEAT until reset | Off |
 
-##  Libraries Used
-- `DHT`
-- `Wire`
-- `LiquidCrystal_I2C`
-- `freertos/FreeRTOS.h`
+The [control policy](thermostat.h) uses a 1 °C hysteresis band. The sensor task samples every 2.2 seconds. Only the Arduino loop owns the outputs. A missing sample for five seconds, NaN or a reading outside −40 to 80 °C triggers SENSOR FAULT. Valid readings allow recovery unless an overheat trip is latched. The timeout depends on the loop continuing to run.
 
-##  Notes
-- BLE is mocked via Serial due to Wokwi limitation
-- Can be extended to use real BLE, MQTT, or Wi-Fi in real hardware
+## Simulator pin map
+
+| Function | ESP32 GPIO |
+|---|---|
+| DHT22 data | 18 |
+| LCD at 0x27, SDA / SCL | 21 / 22 |
+| [Relay](https://docs.wokwi.com/parts/wokwi-relay-module#operation) IN, COM to NO assumed LOW | 26 |
+| Alarm LED / normal LED / buzzer | 13 / 25 / 27 |
+| Bar A1 through A10 | 2, 4, 5, 12, 14, 15, 16, 17, 19, 23 |
+
+Build locally with PlatformIO Core using `pio run`. The host tests exercise the control policy independently of Wokwi. Verify relay contact polarity and display behaviour in the simulator separately.
+
+The Wokwi layout credits Naitik Pahwa in [diagram.json](diagram.json).
+
+## Run the host tests
+
+From the repository root with GCC installed
+
+```sh
+g++ -std=c++11 -Wall -Wextra -Werror tests/test.cpp -o check.out
+./check.out
+```

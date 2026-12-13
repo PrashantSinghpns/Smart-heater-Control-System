@@ -128,14 +128,15 @@
       "id": "text8",
       "top": -144,
       "left": 220.8,
-      "attrs": { "text": "LED - Over Heat" }
+      "attrs": { "text": "LED - Alarm" }
     }
   ],
   "connections": [
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
     [ "esp:RX", "$serialMonitor:TX", "", [] ],
     [ "esp:3V3", "bb1:17t.a", "red", [ "h0" ] ],
-    [ "r2:2", "dht1:VCC", "red", [ "h0", "v18", "h57.6" ] ],
+    [ "r2:2", "dht1:SDA", "red", [ "h0", "v18", "h57.6" ] ],
+    [ "dht1:VCC", "bb1:17t.d", "red", [ "h0" ] ],
     [ "r2:1", "bb1:17t.b", "red", [ "h0", "v-9.6" ] ],
     [ "esp:GND.2", "bb1:1t.d", "black", [ "v0", "h-48", "v153.6" ] ],
     [ "relay1:GND", "bb1:1t.a", "black", [ "v240", "h-211.6" ] ],

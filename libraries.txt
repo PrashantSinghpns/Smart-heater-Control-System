@@ -1,7 +1,3 @@
-# Wokwi Library List
-# See https://docs.wokwi.com/guides/libraries
-
-DHT22
-LiquidCrystal I2C
 DHT sensor library
-FreeRTOS
+Adafruit Unified Sensor
+LiquidCrystal I2C
